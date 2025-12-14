@@ -1,10 +1,13 @@
-#!/usr/bin/env python3
+#/usr/bin/env python
 
-import flow
+import sys
+from flow import Main
+
+stop_flag = False
 
 def main():
-    flow.mainflow()
+    main_pb = Main()
+    main_pb.run()
 
 if __name__ == '__main__':
     main()
-

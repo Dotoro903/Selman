@@ -4,8 +4,9 @@
 ANSI terminal cursor and key utilities.
 """
 import sys
-import re
-from typing import Callable
+from typing import Callable, Optional
+from selman import position
+from selman.position import Position
 
 ANSI_KEY_UP = b"\x1b[A"
 ANSI_KEY_DOWN = b"\x1b[B"
@@ -14,19 +15,30 @@ ANSI_KEY_LEFT = b"\x1b[D"
 ANSI_KEY_EOX = b"\x03"
 
 
-def get_cursor_position():
+def get_cursor_location() -> Position:
     """Get current cursor position"""
     sys.stdout.write(f"\x1b[6n")
     sys.stdout.flush()
 
-    buf = ""
-    while (ch := sys.stdin.read(1)) != "R":
-        buf += ch
-    buf += "R"
+    response = ""
+    while True:
+        char = sys.stdin.read(1)
+        response += char
+        if char == "R":
+            break
 
-    m = re.search(r"\x1b\[(\d+);(\d+)R", buf)
-    sys.stdout.flush()
-    return tuple(map(int, m.groups())) if m else None
+    parts = response[2:-1].split(";")
+    if len(parts) == 2:
+        row = int(parts[0])
+        col = int(parts[1])
+
+        return Position(row, col)
+    else:
+        return position.home
+
+
+def set_cursor_location(pos: Position) -> None:
+    sys.stdout.write(f"\x1b[{pos.row};{pos.col}f")
 
 
 def cursor_up(dist: int):
